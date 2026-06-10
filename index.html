@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🌌 Jimin Gacha App</title>
+
+<style>
+body{
+margin:0;
+font-family:"Segoe UI",sans-serif;
+background:#0b0b12;
+color:white;
+display:flex;
+justify-content:center;
+}
+
+.app{
+width:100%;
+max-width:420px;
+padding:20px;
+}
+
+.header{
+text-align:center;
+margin-bottom:15px;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+font-size:13px;
+opacity:0.8;
+margin-bottom:10px;
+}
+
+.card{
+background:#1c1c2b;
+padding:25px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+transition:0.3s;
+min-height:120px;
+}
+
+button{
+width:100%;
+margin-top:10px;
+padding:14px;
+border:none;
+border-radius:12px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+}
+
+#btn1{background:#ff4fd8;}
+#btn10{background:#7c3aed;}
+
+.badge{
+display:inline-block;
+margin-top:10px;
+padding:5px 10px;
+border-radius:10px;
+font-size:12px;
+}
+
+.SSR{
+background:linear-gradient(135deg,#fff,#ff4fd8,#7c3aed);
+color:black;
+box-shadow:0 0 30px #ff4fd8;
+}
+
+.SR{background:#7c3aed;}
+.R{background:#2563eb;}
+.N{background:#444;}
+
+.flash{
+animation:flash 0.3s;
+}
+
+@keyframes flash{
+0%{filter:brightness(1);}
+50%{filter:brightness(3);}
+100%{filter:brightness(1);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<h2>🌌 Jimin Gacha App</h2>
+</div>
+
+<div class="stats">
+<div>📖 도감: <span id="count">0</span></div>
+<div>💎 천장: <span id="pity">0</span></div>
+</div>
+
+<div id="card" class="card">
+<h2>🎰 Ready</h2>
+</div>
+
+<button id="btn1" onclick="draw()">🎰 1회 뽑기</button>
+<button id="btn10" onclick="draw10()">🔥 10연차</button>
+
+</div>
+
+<script>
+
+// ======================
+// DATA
+// ======================
+
+let collection = [];
+let pity = 0;
+
+const names = [
+"🌸 공주 지민","🍫 초코 지민","🌙 꿈 지민",
+"☀️ 햇살 지민","🧸 곰돌이 지민","💎 퀸 지민",
+"🌌 별빛 지민","💖 로맨스 지민","🌷 봄 지민"
+];
+
+// ======================
+// RARITY SYSTEM
+// ======================
+
+function getRarity(){
+
+pity++;
+
+if(pity >= 100){
+pity = 0;
+return "SSR";
+}
+
+let r = Math.random()*100;
+
+if(r < 3){
+pity = 0;
+return "SSR";
+}
+if(r < 15) return "SR";
+if(r < 45) return "R";
+return "N";
+}
+
+// ======================
+// CREATE CHARACTER
+// ======================
+
+function make(){
+return {
+name: names[Math.floor(Math.random()*names.length)],
+power: Math.floor(Math.random()*100)+1
+};
+}
+
+// ======================
+// DRAW 1
+// ======================
+
+function draw(){
+
+const c = make();
+const r = getRarity();
+
+collection.push({...c,r});
+
+// UI
+const card = document.getElementById("card");
+
+card.className = "card " + r;
+card.innerHTML = `
+<h2>${c.name}</h2>
+<div class="badge ${r}">${r}</div>
+<p>Power: ${c.power}</p>
+`;
+
+// SSR EFFECT
+if(r === "SSR"){
+document.body.classList.add("flash");
+
+setTimeout(()=>{
+document.body.classList.remove("flash");
+},300);
+
+document.body.style.background = "#1a001f";
+
+setTimeout(()=>{
+document.body.style.background = "#0b0b12";
+},500);
+}
+
+update();
+}
+
+// ======================
+// DRAW 10
+// ======================
+
+function draw10(){
+
+const card = document.getElementById("card");
+card.innerHTML = "";
+
+for(let i=0;i<10;i++){
+
+setTimeout(()=>{
+
+const c = make();
+const r = getRarity();
+
+collection.push({...c,r});
+
+const div = document.createElement("div");
+div.className = "badge " + r;
+div.innerHTML = `${c.name} - ${r}`;
+
+card.appendChild(div);
+
+update();
+
+}, i*120);
+
+}
+
+}
+
+// ======================
+// UPDATE UI
+// ======================
+
+function update(){
+document.getElementById("count").textContent = collection.length;
+document.getElementById("pity").textContent = pity;
+}
+
+// ======================
+// INIT
+// ======================
+
+update();
+
+</script>
+
+</body>
+</html>
